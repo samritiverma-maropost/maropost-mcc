@@ -37,7 +37,8 @@
   /* ---------- shell / app bar ---------- */
   .shell{display:flex;flex-direction:column;height:100vh;}
   .appbar{height:56px;display:flex;align-items:center;background:#fff;border-bottom:1px solid var(--line);}
-  .brandcell{width:248px;min-width:248px;height:100%;display:flex;align-items:center;padding:0 20px;font-weight:600;letter-spacing:normal;font-size:17px;line-height:18px;color:#1e2533;border-right:1px solid var(--line);}
+  .brandcell{width:248px;min-width:248px;height:100%;display:flex;align-items:center;padding:0 20px;font-weight:600;letter-spacing:normal;font-size:17px;line-height:18px;color:#1e2533;border-right:1px solid var(--line);transition:width .2s,min-width .2s,padding .2s;}
+  .shell:has(.sidebar.collapsed) .brandcell{width:52px;min-width:52px;padding:0 14px;overflow:hidden;}
   .acct{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-right:1px solid var(--line);color:var(--ink);font-weight:500;font-size:14px;letter-spacing:.25px;}
   .acct .chev{color:var(--ink-3);font-size:11px;}
   .abar-search{flex:1;display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--ink-3);}
@@ -50,7 +51,11 @@
 
   /* ---------- sidebar ---------- */
   .body{flex:1;display:flex;min-height:0;}
-  .sidebar{width:248px;min-width:248px;background:#141b26;color:#c3cad6;display:flex;flex-direction:column;overflow-y:auto;}
+  .sidebar{width:248px;min-width:248px;background:#141b26;color:#c3cad6;display:flex;flex-direction:column;overflow-y:auto;transition:width .2s;}
+  .sidebar.collapsed{width:52px;min-width:52px;}
+  .sidebar.collapsed .gs,.sidebar.collapsed .nav-item span:not(.ic),.sidebar.collapsed .nav-sub,.sidebar.collapsed .badge-new,.sidebar.collapsed .chev,.sidebar.collapsed .crown,.sidebar.collapsed .kebab{display:none;}
+  .sidebar.collapsed .nav-item,.sidebar.collapsed .nav-sub{justify-content:center;padding:9px 0;}
+  .sidebar.collapsed .nav-item .ic{margin:0;}
   .gs{display:flex;align-items:center;gap:12px;padding:16px 18px;}
   .gs .ring{flex:none;}
   .gs .gs-t{font-size:14px;}
@@ -108,12 +113,14 @@
   .row{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;}
   .row:hover{background:#fafbfc;}
   .row.active{background:var(--sel);}
-  .row.selected{background:#f0f9ff;}
+  .row.selected{background:#eaf6ff;}
+  .row.bulk-sel.selected::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);}
   .row.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);}
   .row-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--brand);margin:0;flex:none;}
   .empty-rows{padding:28px 16px;color:var(--ink-3);font-size:14px;}
   .row-main{flex:1;min-width:0;}
   .row-subject{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:400;letter-spacing:.15px;color:var(--ink);min-width:0;}
+  .row-subject .row-cb{flex:none;}
   .row-subject .subj-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
   .row-contact{display:flex;align-items:center;gap:6px;margin-top:2px;}
   .row-contact .name{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -149,16 +156,28 @@
 
   /* full-width action bar at the very top of the workspace */
   .meta{display:flex;gap:28px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;background:#fff;min-height:52px;}
-  .meta .field{display:flex;align-items:center;gap:6px;font-size:14px;letter-spacing:.25px;color:var(--ink-2);cursor:pointer;}
+  .meta.bulk-mode{flex-direction:column;align-items:stretch;gap:0;padding:10px 24px 12px;min-height:79px;}
+  .meta.bulk-mode .bulk-row1{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:42px;}
+  .meta.bulk-mode .bulk-row2{padding:8px 0 0 426px;}
+  .meta.bulk-mode .bulk-left{display:flex;align-items:center;gap:12px;flex:none;}
+  .meta.bulk-mode .bulk-left .inbox-wrap{min-width:174px;}
+  .meta.bulk-mode .bulk-left .inbox-sel{padding:8px 12px;font-size:14px;}
+  .meta.bulk-mode .bulk-left .filters-btn span.lbl{display:none;}
+  .meta.bulk-mode .bulk-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;flex:1;}
+  .meta.bulk-mode .bulk-reply{font-size:14px;letter-spacing:.25px;color:var(--ink);cursor:pointer;}
+  .meta.bulk-mode .bulk-reply:hover{color:var(--brand);}
+  .meta .field{display:flex;align-items:center;gap:6px;font-size:14px;letter-spacing:.25px;color:var(--ink-2);cursor:pointer;white-space:nowrap;}
   .meta .field:hover{color:var(--ink);}
   .meta .field b{color:var(--ink);font-weight:400;}
   .meta .field .chev{color:var(--ink-3);font-size:12px;}
+  .meta .field.plain{cursor:default;}
+  .meta .field.plain:hover{color:var(--ink-2);}
 
   /* bulk multi-select empty state (detail pane) */
-  .bulk-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px;background:#fff;}
-  .bulk-empty .be-icon{width:72px;height:72px;}
-  .bulk-empty .be-title{font-size:20px;font-weight:500;letter-spacing:.15px;color:var(--ink);}
-  .bulk-empty .be-hint{font-size:14px;letter-spacing:.25px;color:var(--ink-2);}
+  .bulk-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:40px;background:#fff;}
+  .bulk-empty .be-icon{width:72px;height:72px;display:block;}
+  .bulk-empty .be-title{font-size:20px;font-weight:500;letter-spacing:.15px;color:var(--ink);line-height:normal;}
+  .bulk-empty .be-hint{font-size:14px;font-weight:400;letter-spacing:.15px;color:#6b7380;line-height:normal;}
 
   .conversation{flex:1;overflow-y:auto;padding:22px 24px;background:#fff;}
   .msg{display:flex;gap:14px;position:relative;padding-bottom:26px;}
@@ -281,13 +300,13 @@
     <div class="app-body">
     <!-- LIST -->
     <div class="list-col">
-      <div class="list-head">
-        <div class="list-head-top">
+      <div class="list-head" id="listHead">
+        <div class="list-head-top" id="listHeadTop">
           <div class="list-title">Tickets</div>
-          <div class="list-head-actions">
+          <div class="list-head-actions" id="listHeadActions">
             <button class="filters-btn" id="filtersBtn">
               <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              Filters
+              <span class="lbl">Filters</span>
             </button>
             <div class="new-wrap">
               <button class="new-btn" id="newBtn">
@@ -344,7 +363,7 @@
           </div>
         </div>
         <div class="bulk-empty" id="bulkEmpty" style="display:none">
-          <svg class="be-icon" viewBox="0 0 24 24" fill="none"><path d="M4 5h16a1 1 0 0 1 1 1v3.2a2.6 2.6 0 0 0 0 5.2V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3.6a2.6 2.6 0 0 0 0-5.2V6a1 1 0 0 1 1-1z" stroke="#1a73e8" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 6.5v2M14 11v2M14 15.5v2" stroke="#1a73e8" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <img class="be-icon" src="icons/ticket-bulk.svg" alt="" width="72" height="72" />
           <div class="be-title" id="bulkCount">3 tickets selected</div>
           <div class="be-hint" id="bulkHint">Choose an action to apply to all 3 tickets.</div>
         </div>
@@ -460,8 +479,9 @@ function renderRows(){
   }
   visible.forEach(t=>{
     const dot = t.prio==='medium' ? '<span class="prio-dot" style="background:var(--amber)"></span>' : (t.prio==='low' && t.status!=='open' ? '' : '');
+    const bulkOn = selected.size >= 2;
     const el = document.createElement('div');
-    el.className = 'row' + (t.id===current ? ' active' : '') + (selected.has(t.id)?' selected':'');
+    el.className = 'row bulk-sel' + (!bulkOn && t.id===current ? ' active' : '') + (selected.has(t.id)?' selected':'');
     el.dataset.id = t.id;
     el.setAttribute('role','button');
     el.setAttribute('tabindex','0');
@@ -489,21 +509,42 @@ function renderRows(){
 const selected = new Set();
 function toggleSelect(id, on){
   if(on) selected.add(id); else selected.delete(id);
-  const row = document.querySelector(`.row[data-id="${id}"]`);
-  if(row) row.classList.toggle('selected', on);
+  renderRows();
   renderActions();
+}
+
+let bulkToolbarHome = null;
+function setBulkLayout(on){
+  const listHead = document.getElementById('listHead');
+  const listHeadTop = document.getElementById('listHeadTop');
+  const inboxWrap = document.querySelector('.inbox-wrap');
+  const listActions = document.getElementById('listHeadActions');
+  const sidebar = document.querySelector('.sidebar');
+  if(on){
+    if(!bulkToolbarHome){
+      bulkToolbarHome = document.createElement('div');
+      bulkToolbarHome.className = 'bulk-left';
+      bulkToolbarHome.id = 'bulkToolbarLeft';
+    }
+    if(inboxWrap && inboxWrap.parentElement !== bulkToolbarHome) bulkToolbarHome.appendChild(inboxWrap);
+    if(listActions && listActions.parentElement !== bulkToolbarHome) bulkToolbarHome.appendChild(listActions);
+    if(listHeadTop) listHeadTop.style.display = 'none';
+    if(sidebar) sidebar.classList.add('collapsed');
+  } else {
+    if(listHeadTop) listHeadTop.style.display = '';
+    if(listActions && listHeadTop) listHeadTop.appendChild(listActions);
+    if(inboxWrap && listHead) listHead.appendChild(inboxWrap);
+    if(sidebar) sidebar.classList.remove('collapsed');
+  }
 }
 
 let current = 46;
 
 function openTicket(id){
-  /* opening a ticket exits multi-select and shows the single conversation */
   selected.clear();
-  document.querySelectorAll('.row-cb').forEach(c=>{c.checked=false;});
-  document.querySelectorAll('.row.selected').forEach(r=>r.classList.remove('selected'));
   current = id;
   const t = tickets.find(x=>x.id===id);
-  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('active', +r.dataset.id===id));
+  renderRows();
 
   document.getElementById('ticketHead').innerHTML =
     `<div class="th-main">
@@ -542,18 +583,35 @@ function openTicket(id){
 function renderActions(){
   const meta = document.getElementById('ticketMeta');
   if(selected.size>=2){
-    /* multi-select: aggregate values become --, plus 3 bulk-only actions */
-    meta.innerHTML = `
-      <div class="field">Priority <b>--</b><span class="chev">&#9662;</span></div>
+    if(!bulkToolbarHome){
+      bulkToolbarHome = document.createElement('div');
+      bulkToolbarHome.className = 'bulk-left';
+      bulkToolbarHome.id = 'bulkToolbarLeft';
+    }
+    setBulkLayout(true);
+    meta.classList.add('bulk-mode');
+    const row1 = document.createElement('div');
+    row1.className = 'bulk-row1';
+    row1.appendChild(bulkToolbarHome);
+    const actions = document.createElement('div');
+    actions.className = 'bulk-actions';
+    actions.innerHTML = `
+      <div class="field">Priority <b class="prio low">Low</b><span class="chev">&#9662;</span></div>
       <div class="field">Type <b>--</b><span class="chev">&#9662;</span></div>
-      <div class="field">Status <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Status <b>New</b><span class="chev">&#9662;</span></div>
       <div class="field">Agent <b>--</b><span class="chev">&#9662;</span></div>
-      <div class="field">Tags <b>--</b><span class="chev">&#9662;</span></div>
-      <div class="field">Mark as Read/Unread <b>--</b><span class="chev">&#9662;</span></div>
-      <div class="field">Bulk Reply <span class="chev">&#9662;</span></div>`;
+      <div class="field">Tag <span class="chev">&#9662;</span></div>
+      <div class="field plain">Mark as Read/ Unread</div>`;
+    row1.appendChild(actions);
+    const row2 = document.createElement('div');
+    row2.className = 'bulk-row2';
+    row2.innerHTML = '<span class="bulk-reply">Bulk Reply</span>';
+    meta.replaceChildren(row1, row2);
     updateDetailMode();
     return;
   }
+  setBulkLayout(false);
+  meta.classList.remove('bulk-mode');
   const t = tickets.find(x=>x.id===current);
   if(!t){ meta.innerHTML=''; updateDetailMode(); return; }
   meta.innerHTML = `
