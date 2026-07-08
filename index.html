@@ -155,22 +155,33 @@
   .ticket-head .more{color:var(--ink-3);font-size:20px;background:none;border:none;margin-top:2px;flex:none;}
 
   /* full-width action bar at the very top of the workspace */
-  .meta{display:flex;gap:28px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;background:#fff;min-height:52px;}
-  .meta.bulk-mode{flex-direction:column;align-items:stretch;gap:0;padding:10px 24px 12px;min-height:79px;}
-  .meta.bulk-mode .bulk-row1{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-height:42px;}
-  .meta.bulk-mode .bulk-row2{padding:8px 0 0 426px;}
-  .meta.bulk-mode .bulk-left{display:flex;align-items:center;gap:12px;flex:none;}
-  .meta.bulk-mode .bulk-left .inbox-wrap{min-width:174px;}
-  .meta.bulk-mode .bulk-left .inbox-sel{padding:8px 12px;font-size:14px;}
-  .meta.bulk-mode .bulk-left .filters-btn span.lbl{display:none;}
-  .meta.bulk-mode .bulk-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;flex:1;}
-  .meta.bulk-mode .bulk-reply{font-size:14px;letter-spacing:.25px;color:var(--ink);cursor:pointer;}
+  .meta{display:flex;gap:28px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;background:#fff;min-height:52px;flex-shrink:0;}
+  .meta.bulk-mode{display:flex;flex-direction:column;gap:0;padding:8px 0 10px;border-bottom:1px solid var(--line);min-height:auto;flex-shrink:0;}
+  .meta.bulk-mode .bulk-row1{display:flex;align-items:flex-start;width:100%;}
+  .meta.bulk-mode .bulk-left{width:392px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;box-sizing:border-box;}
+  .meta.bulk-mode .bulk-right{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:2px 24px 0 0;}
+  .meta.bulk-mode .bulk-actions{display:flex;align-items:center;gap:22px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+  .meta.bulk-mode .bulk-actions::-webkit-scrollbar{display:none;}
+  .meta.bulk-mode .bulk-row2{padding:0;line-height:20px;}
+  .meta.bulk-mode .bulk-left .inbox-wrap{flex:1;min-width:0;max-width:174px;}
+  .meta.bulk-mode .bulk-left .inbox-sel{width:100%;padding:8px 10px;font-size:14px;line-height:20px;min-height:36px;}
+  .meta.bulk-mode .bulk-left .inbox-sel .ic{display:none;}
+  .meta.bulk-mode .bulk-left .filters-btn{padding:6px;color:var(--ink-2);flex:none;}
+  .meta.bulk-mode .bulk-left .filters-btn .lbl{display:none;}
+  .meta.bulk-mode .bulk-left .filters-btn .icon{width:20px;height:20px;}
+  .meta.bulk-mode .bulk-left .new-wrap{flex:none;}
+  .meta.bulk-mode .bulk-left .new-btn{font-size:12px;line-height:20px;}
+  .meta.bulk-mode .bulk-left .new-btn .lbl{padding:8px 12px;gap:6px;}
+  .meta.bulk-mode .bulk-left .new-btn .caret{padding:8px 9px;}
+  .meta.bulk-mode .bulk-reply{font-size:14px;letter-spacing:.25px;color:var(--ink);cursor:pointer;display:inline-block;}
   .meta.bulk-mode .bulk-reply:hover{color:var(--brand);}
-  .meta .field{display:flex;align-items:center;gap:6px;font-size:14px;letter-spacing:.25px;color:var(--ink-2);cursor:pointer;white-space:nowrap;}
+  .meta .field{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--ink-2);cursor:pointer;white-space:nowrap;flex:none;}
   .meta .field:hover{color:var(--ink);}
-  .meta .field b{color:var(--ink);font-weight:400;}
-  .meta .field .chev{color:var(--ink-3);font-size:12px;}
-  .meta .field.plain{cursor:default;}
+  .meta.bulk-mode .field{gap:5px;}
+  .meta .field .fld-lbl{color:var(--ink-2);}
+  .meta .field b,.meta .field .fld-val{color:var(--ink);font-weight:400;}
+  .meta .field .chev{color:var(--ink-3);font-size:11px;margin-left:1px;line-height:1;}
+  .meta .field.plain{cursor:default;color:var(--ink-2);}
   .meta .field.plain:hover{color:var(--ink-2);}
 
   /* bulk multi-select empty state (detail pane) */
@@ -590,23 +601,27 @@ function renderActions(){
     }
     setBulkLayout(true);
     meta.classList.add('bulk-mode');
-    const row1 = document.createElement('div');
-    row1.className = 'bulk-row1';
-    row1.appendChild(bulkToolbarHome);
+    const bulkRight = document.createElement('div');
+    bulkRight.className = 'bulk-right';
     const actions = document.createElement('div');
     actions.className = 'bulk-actions';
     actions.innerHTML = `
-      <div class="field">Priority <b class="prio low">Low</b><span class="chev">&#9662;</span></div>
-      <div class="field">Type <b>--</b><span class="chev">&#9662;</span></div>
-      <div class="field">Status <b>New</b><span class="chev">&#9662;</span></div>
-      <div class="field">Agent <b>--</b><span class="chev">&#9662;</span></div>
-      <div class="field">Tag <span class="chev">&#9662;</span></div>
+      <div class="field"><span class="fld-lbl">Priority</span><b class="fld-val prio low">Low</b><span class="chev">&#9662;</span></div>
+      <div class="field"><span class="fld-lbl">Type</span><b class="fld-val">--</b><span class="chev">&#9662;</span></div>
+      <div class="field"><span class="fld-lbl">Status</span><b class="fld-val">New</b><span class="chev">&#9662;</span></div>
+      <div class="field"><span class="fld-lbl">Agent</span><b class="fld-val">--</b><span class="chev">&#9662;</span></div>
+      <div class="field"><span class="fld-lbl">Tag</span><span class="chev">&#9662;</span></div>
       <div class="field plain">Mark as Read/ Unread</div>`;
-    row1.appendChild(actions);
     const row2 = document.createElement('div');
     row2.className = 'bulk-row2';
     row2.innerHTML = '<span class="bulk-reply">Bulk Reply</span>';
-    meta.replaceChildren(row1, row2);
+    bulkRight.appendChild(actions);
+    bulkRight.appendChild(row2);
+    const row1 = document.createElement('div');
+    row1.className = 'bulk-row1';
+    row1.appendChild(bulkToolbarHome);
+    row1.appendChild(bulkRight);
+    meta.replaceChildren(row1);
     updateDetailMode();
     return;
   }
@@ -615,10 +630,10 @@ function renderActions(){
   const t = tickets.find(x=>x.id===current);
   if(!t){ meta.innerHTML=''; updateDetailMode(); return; }
   meta.innerHTML = `
-    <div class="field">Priority <b class="prio ${t.prio}">${PRIO_LABEL[t.prio]}</b><span class="chev">&#9662;</span></div>
-    <div class="field">Type <b>${esc(t.category)}</b><span class="chev">&#9662;</span></div>
-    <div class="field">Status <b>${STATUS_TICKET[t.status]}</b><span class="chev">&#9662;</span></div>
-    <div class="field">Agent <b>Sam Jones</b><span class="chev">&#9662;</span></div>`;
+    <div class="field"><span class="fld-lbl">Priority</span><b class="fld-val prio ${t.prio}">${PRIO_LABEL[t.prio]}</b><span class="chev">&#9662;</span></div>
+    <div class="field"><span class="fld-lbl">Type</span><b class="fld-val">${esc(t.category)}</b><span class="chev">&#9662;</span></div>
+    <div class="field"><span class="fld-lbl">Status</span><b class="fld-val">${STATUS_TICKET[t.status]}</b><span class="chev">&#9662;</span></div>
+    <div class="field"><span class="fld-lbl">Agent</span><b class="fld-val">Sam Jones</b><span class="chev">&#9662;</span></div>`;
   updateDetailMode();
 }
 
