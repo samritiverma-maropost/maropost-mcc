@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Service Cloud — Tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue:#03b6fc;
+    --brand:#1a73e8;
+    --ink:#1c1e21;
+    --ink-2:#6b7280;
+    --ink-3:#98a1ac;
+    --line:#e7eaee;
+    --line-2:#d0d5dd;
+    --bg:#f5f6f8;
+    --white:#fff;
+    --dark:#3a3d42;
+    --sel:#eaf6ff;
+    --open:#03b6fc;
+    --pending:#f3a712;
+    --closed:#1aa251;
+    --hold:#6b4eff;
+    --red:#e5484d;
+    --amber:#d98a00;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:20px;letter-spacing:.25px;-webkit-font-smoothing:antialiased;}
+  button{font-family:inherit;cursor:pointer;}
+  a{color:inherit;}
+
+  /* ---------- shell / app bar ---------- */
+  .shell{display:flex;flex-direction:column;height:100vh;}
+  .appbar{height:56px;display:flex;align-items:center;background:#fff;border-bottom:1px solid var(--line);}
+  .brandcell{width:248px;min-width:248px;height:100%;display:flex;align-items:center;padding:0 20px;font-weight:600;letter-spacing:normal;font-size:17px;line-height:18px;color:#1e2533;border-right:1px solid var(--line);}
+  .acct{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;border-right:1px solid var(--line);color:var(--ink);font-weight:500;font-size:14px;letter-spacing:.25px;}
+  .acct .chev{color:var(--ink-3);font-size:11px;}
+  .abar-search{flex:1;display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--ink-3);}
+  .abar-search input{border:none;outline:none;font-family:inherit;font-size:14px;letter-spacing:.25px;width:100%;background:transparent;color:var(--ink);}
+  .abar-right{display:flex;align-items:center;gap:16px;padding:0 20px;}
+  .create-btn{border:1px solid var(--line-2);color:var(--brand);background:#fff;border-radius:6px;padding:7px 12px;font-weight:600;font-size:14px;letter-spacing:.25px;display:flex;align-items:center;gap:6px;}
+  .davinci-btn{border:none;border-radius:6px;padding:8px 14px;font-weight:600;font-size:14px;letter-spacing:.25px;color:#fff;background:linear-gradient(90deg,#2b8bff,#7a5cff);display:flex;align-items:center;gap:7px;}
+  .abar-ic{color:var(--ink-2);font-size:17px;position:relative;display:flex;cursor:pointer;}
+  .abar-ic .dot{position:absolute;top:-7px;right:-7px;background:var(--red);color:#fff;font-size:10px;font-weight:600;border-radius:10px;padding:0 5px;line-height:16px;}
+
+  /* ---------- sidebar ---------- */
+  .body{flex:1;display:flex;min-height:0;}
+  .sidebar{width:248px;min-width:248px;background:#141b26;color:#c3cad6;display:flex;flex-direction:column;overflow-y:auto;}
+  .gs{display:flex;align-items:center;gap:12px;padding:16px 18px;}
+  .gs .ring{flex:none;}
+  .gs .gs-t{font-size:14px;}
+  .gs .gs-t b{display:block;color:#eef1f5;font-weight:600;font-size:14px;line-height:24px;letter-spacing:.55px;}
+  .gs .gs-t span{color:#8b95a5;font-size:12px;letter-spacing:.04px;}
+  .gs .kebab{margin-left:auto;color:#6b7787;}
+  .nav-sec{border-top:1px solid rgba(255,255,255,.07);padding:8px 0;}
+  .nav-item{display:flex;align-items:center;gap:14px;padding:9px 18px;color:#c3cad6;font-size:14px;font-weight:600;line-height:24px;letter-spacing:.55px;cursor:pointer;position:relative;background:none;border:none;width:100%;text-align:left;font-family:inherit;}
+  .nav-item:hover{background:rgba(255,255,255,.05);color:#fff;}
+  .nav-item .ic{width:18px;height:18px;flex:none;background-color:#8b95a5;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;}
+  .nav-item:hover .ic{background-color:#fff;}
+  .nav-item .chev{margin-left:auto;color:#6b7787;font-size:11px;}
+  .nav-item .crown{margin-left:auto;color:#f5c542;font-size:14px;}
+  .nav-sub{display:flex;align-items:center;gap:14px;padding:10px 18px 10px 52px;font-size:14px;font-weight:600;line-height:24px;letter-spacing:.55px;cursor:pointer;color:#c3cad6;position:relative;background:none;border:none;width:100%;text-align:left;font-family:inherit;}
+  .nav-sub:hover{background:rgba(255,255,255,.05);color:#fff;}
+  .nav-sub.active{background:#232c3a;color:#fff;font-weight:600;}
+  .nav-sub.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);}
+  .badge-new{margin-left:auto;background:#efe6ff;color:#7a5cff;font-size:10px;font-weight:700;border-radius:10px;padding:2px 8px;letter-spacing:.4px;}
+
+  /* ---------- layout ---------- */
+  .app{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--white);}
+  .app-body{flex:1;display:flex;min-width:0;}
+
+  /* ---------- list column ---------- */
+  .list-col{width:392px;min-width:392px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--white);}
+  .list-head{padding:16px 16px 12px;border-bottom:1px solid var(--line);}
+  .list-head-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .list-title{font-size:22px;font-weight:600;letter-spacing:.15px;}
+  .list-head-actions{display:flex;align-items:center;gap:16px;}
+  .filters-btn{background:none;border:none;font-size:13px;font-weight:700;line-height:24px;letter-spacing:.55px;color:var(--ink-2);text-transform:uppercase;padding:6px 2px;display:flex;align-items:center;gap:6px;}
+  .filters-btn:hover{color:var(--ink);}
+  .new-wrap{position:relative;}
+  .new-btn{display:flex;align-items:center;background:var(--dark);color:#fff;border:none;border-radius:6px;overflow:hidden;font-weight:700;font-size:13px;line-height:24px;letter-spacing:.55px;text-transform:uppercase;}
+  .new-btn .lbl{display:flex;align-items:center;gap:8px;padding:9px 14px;}
+  .new-btn .caret{padding:9px 10px;border-left:1px solid rgba(255,255,255,.18);display:flex;align-items:center;}
+  .new-menu{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(16,24,40,.16);min-width:200px;padding:6px;z-index:40;display:none;}
+  .new-menu.open{display:block;}
+  .new-menu button{display:block;width:100%;text-align:left;background:none;border:none;padding:12px 14px;border-radius:6px;font-size:14px;letter-spacing:.25px;color:var(--ink);}
+  .new-menu button:hover{background:var(--bg);}
+
+  .inbox-wrap{position:relative;}
+  .inbox-sel{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line-2);border-radius:var(--radius);padding:10px 12px;color:var(--ink);font-size:14px;letter-spacing:.25px;background:#fff;font-family:inherit;text-align:left;}
+  .inbox-sel .ic{color:var(--blue);display:flex;}
+  .inbox-sel .chev{margin-left:auto;color:var(--ink-3);}
+  .inbox-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(16,24,40,.16);padding:6px;z-index:40;display:none;}
+  .inbox-menu.open{display:block;}
+  .inbox-opt{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 12px;border-radius:6px;font-size:14px;letter-spacing:.25px;color:var(--ink);font-family:inherit;}
+  .inbox-opt:hover{background:var(--bg);}
+  .inbox-opt.sel{background:var(--sel);color:var(--brand);font-weight:500;}
+  .inbox-group{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);padding:8px 12px 4px;}
+  .inbox-opt[data-view="all"],.inbox-opt[data-view="mine"]{padding-left:24px;}
+  .inbox-divider{height:1px;background:var(--line);margin:6px 0;}
+
+  .rows{flex:1;overflow-y:auto;}
+  .row{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;}
+  .row:hover{background:#fafbfc;}
+  .row.active{background:var(--sel);}
+  .row.selected{background:#f0f9ff;}
+  .row.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);}
+  .row-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--brand);margin:0;flex:none;}
+  .empty-rows{padding:28px 16px;color:var(--ink-3);font-size:14px;}
+  .row-main{flex:1;min-width:0;}
+  .row-subject{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:400;letter-spacing:.15px;color:var(--ink);min-width:0;}
+  .row-subject .subj-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .row-contact{display:flex;align-items:center;gap:6px;margin-top:2px;}
+  .row-contact .name{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .count-chip{background:#eef0f2;color:#6b7280;font-size:11px;font-weight:500;border-radius:9px;padding:1px 7px;line-height:16px;flex:none;}
+  .row-preview{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;min-width:64px;text-align:right;}
+  .row-time{font-size:12px;letter-spacing:.04px;color:var(--ink-3);}
+  .row-prio{font-size:12px;font-weight:500;}
+
+  /* status pills */
+  .pill{display:inline-flex;align-items:center;font-size:12px;font-weight:500;line-height:16px;padding:1px 10px;border-radius:12px;border:1px solid transparent;cursor:default;pointer-events:none;}
+  .pill.open{color:var(--open);border-color:var(--open);}
+  .pill.pending{color:var(--pending);border-color:var(--pending);}
+  .pill.closed{color:var(--closed);border-color:var(--closed);}
+  .pill.hold{color:var(--hold);border-color:var(--hold);}
+  .prio.low{color:var(--open);}
+  .prio.medium{color:var(--amber);}
+  .prio.high{color:var(--red);}
+  .prio-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+
+  /* ---------- detail ---------- */
+  .detail{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .detail-body{flex:1;display:flex;min-width:0;overflow:hidden;}
+  .conv-col{flex:1;display:flex;flex-direction:column;min-width:0;}
+
+  .ticket-head{display:flex;align-items:flex-start;gap:10px;padding:14px 24px;border-bottom:1px solid var(--line);}
+  .th-main{flex:1;min-width:0;}
+  .th-eyebrow{font-size:12px;letter-spacing:.04px;color:var(--ink-3);margin-top:5px;}
+  .th-titlerow{display:flex;align-items:center;gap:10px;min-width:0;}
+  .th-title{font-size:18px;font-weight:500;color:var(--ink);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:1;min-width:0;}
+  .vip{background:#e9edf2;color:#5b6472;font-size:11px;font-weight:600;letter-spacing:.5px;border-radius:12px;padding:3px 10px;flex:none;}
+  .ticket-head .more{color:var(--ink-3);font-size:20px;background:none;border:none;margin-top:2px;flex:none;}
+
+  /* full-width action bar at the very top of the workspace */
+  .meta{display:flex;gap:28px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center;background:#fff;min-height:52px;}
+  .meta .field{display:flex;align-items:center;gap:6px;font-size:14px;letter-spacing:.25px;color:var(--ink-2);cursor:pointer;}
+  .meta .field:hover{color:var(--ink);}
+  .meta .field b{color:var(--ink);font-weight:400;}
+  .meta .field .chev{color:var(--ink-3);font-size:12px;}
+
+  /* bulk multi-select empty state (detail pane) */
+  .bulk-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px;background:#fff;}
+  .bulk-empty .be-icon{width:72px;height:72px;}
+  .bulk-empty .be-title{font-size:20px;font-weight:500;letter-spacing:.15px;color:var(--ink);}
+  .bulk-empty .be-hint{font-size:14px;letter-spacing:.25px;color:var(--ink-2);}
+
+  .conversation{flex:1;overflow-y:auto;padding:22px 24px;background:#fff;}
+  .msg{display:flex;gap:14px;position:relative;padding-bottom:26px;}
+  .msg .rail{display:flex;flex-direction:column;align-items:center;flex:none;}
+  .msg .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;flex:none;}
+  .av.cust{background:#03b6fc;}
+  .av.agent{background:#5b6472;}
+  .msg .line{width:1px;background:var(--line);flex:1;margin-top:4px;}
+  .msg:last-child .line{display:none;}
+  .bubble{flex:1;border-radius:10px;padding:16px 18px;min-width:0;}
+  .bubble.cust{background:#eef1f4;}
+  .bubble.agent{background:#f6f7f9;}
+  .bubble .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:8px;}
+  .bubble .who{font-weight:400;font-size:16px;line-height:24px;letter-spacing:.15px;color:var(--ink);}
+  .bubble .when{color:var(--ink-3);font-size:14px;line-height:20px;letter-spacing:.25px;}
+  .bubble .addr{display:flex;gap:24px;flex-wrap:wrap;color:var(--ink-2);font-size:14px;line-height:20px;letter-spacing:.25px;margin-bottom:10px;}
+  .bubble .addr b{color:var(--ink-2);font-weight:400;margin-right:4px;}
+  .bubble .addr a{color:var(--brand);text-decoration:none;}
+  .bubble .body{color:var(--ink);font-size:16px;line-height:24px;letter-spacing:.5px;white-space:pre-line;}
+
+  .conv-actions{display:flex;gap:12px;padding:16px 24px;border-top:1px solid var(--line);}
+  .cbtn{font-size:14px;font-weight:700;line-height:24px;letter-spacing:.55px;padding:8px 18px;border-radius:6px;border:1px solid var(--line-2);background:#fff;color:var(--ink);}
+  .cbtn.primary{background:var(--dark);color:#fff;border-color:var(--dark);}
+
+  /* customer info */
+  .cust-col{width:260px;min-width:260px;border-left:1px solid var(--line);padding:18px 20px;display:flex;gap:16px;}
+  .cust-col.collapsed{width:auto;min-width:0;padding:18px 12px;}
+  .cust-col.collapsed .cust-info{display:none;}
+  .cust-info{flex:1;}
+  .cust-info h4{margin:0 0 16px;font-size:16px;line-height:24px;letter-spacing:.15px;font-weight:600;}
+  .cust-info .grp{margin-bottom:16px;}
+  .cust-info .k{font-size:12px;letter-spacing:.04px;color:var(--ink-3);margin-bottom:3px;}
+  .cust-info .v{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--ink);}
+  .cust-info .v.link{color:var(--brand);display:flex;align-items:center;gap:6px;}
+  .cust-rail{display:flex;flex-direction:column;gap:18px;color:var(--ink-3);font-size:16px;align-items:center;}
+  .cust-rail .ri{cursor:pointer;}
+  .cust-rail .ri.fb{color:#1877f2;}
+
+  /* ---------- filter drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(20,24,31,.45);opacity:0;visibility:hidden;transition:opacity .2s;z-index:50;}
+  .scrim.open{opacity:1;visibility:visible;}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:420px;max-width:92vw;background:#fff;box-shadow:-8px 0 32px rgba(16,24,40,.18);transform:translateX(100%);transition:transform .24s ease;z-index:60;display:flex;flex-direction:column;}
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{padding:22px 24px 6px;}
+  .drawer-head .row1{display:flex;align-items:center;justify-content:space-between;}
+  .drawer-head h3{margin:0;font-size:20px;line-height:24px;letter-spacing:.15px;font-weight:600;}
+  .drawer-head .close{background:none;border:none;font-size:20px;color:var(--ink-2);}
+  .drawer-head .sub{color:var(--ink-2);font-size:14px;line-height:20px;letter-spacing:.25px;margin-top:6px;}
+  .drawer-body{flex:1;overflow-y:auto;padding:20px 24px 24px;display:flex;flex-direction:column;gap:20px;}
+  .ffield{position:relative;border:1px solid var(--line-2);border-radius:8px;padding:12px 40px 12px 12px;min-height:48px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .ffield > .flabel{position:absolute;top:-8px;left:10px;background:#fff;padding:0 6px;font-size:12px;letter-spacing:.04px;color:var(--ink-2);}
+  .ffield .fchev{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:12px;}
+  .ffield .val{font-size:14px;line-height:20px;letter-spacing:.25px;color:var(--ink);}
+  .ffield .val.ph{color:var(--ink-3);}
+  .fchip{display:inline-flex;align-items:center;gap:6px;background:#f1f3f5;border:1px solid #e3e7eb;border-radius:5px;padding:4px 8px;font-size:13px;color:var(--ink);}
+  .fchip .x{color:var(--ink-3);cursor:pointer;font-size:12px;}
+  .fchip .x:hover{color:var(--ink);}
+  .drawer-foot{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid var(--line);}
+  .fbtn{font-size:13px;font-weight:700;line-height:24px;letter-spacing:.55px;text-transform:uppercase;padding:10px 16px;border-radius:6px;border:1px solid var(--line-2);background:#fff;color:var(--ink);}
+  .fbtn.primary{background:var(--dark);color:#fff;border-color:var(--dark);}
+
+  .icon{width:18px;height:18px;display:inline-block;vertical-align:middle;}
+</style>
+</head>
+<body>
+  <div class="shell">
+  <header class="appbar">
+    <div class="brandcell">MAROPOST</div>
+    <div class="acct">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="#6b7280" stroke-width="1.7"/><path d="M4 9h16" stroke="#6b7280" stroke-width="1.7"/></svg>
+      Account 1 <span class="chev">&#9662;</span>
+    </div>
+    <div class="abar-search">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#98a1ac" stroke-width="2"/><path d="M20 20l-3-3" stroke="#98a1ac" stroke-width="2" stroke-linecap="round"/></svg>
+      <input placeholder="Search or ask da vinci AI..." />
+    </div>
+    <div class="abar-right">
+      <button class="create-btn">Create <span style="font-size:10px">&#9662;</span></button>
+      <button class="davinci-btn"><svg class="icon" viewBox="0 0 24 24" fill="none" style="width:15px;height:15px"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4L12 3z" fill="#fff"/></svg>Ask Da vinci</button>
+      <span class="abar-ic">&#128276;<span class="dot">1</span></span>
+      <span class="abar-ic">&#63;</span>
+      <span class="abar-ic"><svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#6b7280" stroke-width="1.7"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="#6b7280" stroke-width="1.7"/></svg> <span class="chev" style="color:var(--ink-3);font-size:11px">&#9662;</span></span>
+    </div>
+  </header>
+  <div class="body">
+  <aside class="sidebar">
+    <div class="gs">
+      <svg class="ring" width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3444" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#03b6fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="53 94" transform="rotate(-90 18 18)"/></svg>
+      <div class="gs-t"><b>Get Started</b><span>9/16 Completed</span></div>
+      <span class="kebab">&#8942;</span>
+    </div>
+    <div class="nav-sec">
+      <button class="nav-item"><span class="ic" style="--m:url('icons/dashboard.svg')"></span>Dashboard</button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/timeline.svg')"></span>Analytics<span class="chev">&#9656;</span></button>
+    </div>
+    <div class="nav-sec">
+      <button class="nav-item"><span class="ic" style="--m:url('icons/people.svg')"></span>CDP<span class="chev">&#9656;</span></button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/inventory.svg')"></span>Products<span class="chev">&#9656;</span></button>
+    </div>
+    <div class="nav-sec">
+      <button class="nav-item"><span class="ic" style="--m:url('icons/campaign.svg')"></span>Marketing<span class="chev">&#9656;</span></button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/shopping_bag.svg')"></span>Commerce<span class="chev">&#9656;</span></button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/store.svg')"></span>Retail<span class="crown">&#128081;</span></button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/headphones.svg')"></span>Service<span class="chev">&#9662;</span></button>
+      <button class="nav-sub active" id="navTickets">Tickets</button>
+    </div>
+    <div class="nav-sec">
+      <button class="nav-item"><span class="ic" style="--m:url('icons/sparkles.svg')"></span>Da Vinci AI<span class="badge-new">NEW</span></button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/application_edit.svg')"></span>Chatbots</button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/category.svg')"></span>Dashboard</button>
+      <button class="nav-item"><span class="ic" style="--m:url('icons/application_edit.svg')"></span>Conversations</button>
+    </div>
+    <div class="nav-sec">
+      <button class="nav-item"><span class="ic" style="--m:url('icons/integration.svg')"></span>Apps</button>
+    </div>
+  </aside>
+
+  <div class="app">
+    <div class="meta" id="ticketMeta"></div>
+    <div class="app-body">
+    <!-- LIST -->
+    <div class="list-col">
+      <div class="list-head">
+        <div class="list-head-top">
+          <div class="list-title">Tickets</div>
+          <div class="list-head-actions">
+            <button class="filters-btn" id="filtersBtn">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Filters
+            </button>
+            <div class="new-wrap">
+              <button class="new-btn" id="newBtn">
+                <span class="lbl"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>New</span>
+                <span class="caret" id="newCaret">&#9652;</span>
+              </button>
+              <div class="new-menu" id="newMenu">
+                <button>New Ticket</button>
+                <button>New Contact</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="inbox-wrap">
+          <button class="inbox-sel" id="inboxSel">
+            <span class="ic"><svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M3 7l9 6 9-6M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1z" stroke="#03b6fc" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+            <span id="inboxLabel">Neto &middot; All</span>
+            <span class="chev">&#9662;</span>
+          </button>
+          <div class="inbox-menu" id="inboxMenu">
+            <div class="inbox-group">Neto</div>
+            <button class="inbox-opt" data-inbox="Neto" data-view="all">All</button>
+            <button class="inbox-opt" data-inbox="Neto" data-view="mine">My tickets</button>
+            <div class="inbox-group">Retail</div>
+            <button class="inbox-opt" data-inbox="Retail" data-view="all">All</button>
+            <button class="inbox-opt" data-inbox="Retail" data-view="mine">My tickets</button>
+            <div class="inbox-divider"></div>
+            <button class="inbox-opt" data-inbox="Trash" data-view="trash">Trash</button>
+          </div>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="detail">
+      <div class="detail-body">
+        <div class="conv-col" id="convCol">
+          <div class="ticket-head" id="ticketHead"></div>
+          <div class="conversation" id="conversation"></div>
+          <div class="conv-actions">
+            <button class="cbtn primary">REPLY</button>
+            <button class="cbtn">FORWARD</button>
+            <button class="cbtn">NOTE</button>
+          </div>
+        </div>
+        <div class="cust-col collapsed" id="custCol">
+          <div class="cust-info" id="custInfo"></div>
+          <div class="cust-rail">
+            <span class="ri" id="custToggle" title="Toggle customer info">&#128196;</span>
+            <span class="ri" title="Tags">&#127991;</span>
+            <span class="ri" title="Orders">&#128230;</span>
+            <span class="ri fb" title="Facebook">&#61594;</span>
+          </div>
+        </div>
+        <div class="bulk-empty" id="bulkEmpty" style="display:none">
+          <svg class="be-icon" viewBox="0 0 24 24" fill="none"><path d="M4 5h16a1 1 0 0 1 1 1v3.2a2.6 2.6 0 0 0 0 5.2V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3.6a2.6 2.6 0 0 0 0-5.2V6a1 1 0 0 1 1-1z" stroke="#1a73e8" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 6.5v2M14 11v2M14 15.5v2" stroke="#1a73e8" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <div class="be-title" id="bulkCount">3 tickets selected</div>
+          <div class="be-hint" id="bulkHint">Choose an action to apply to all 3 tickets.</div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+  </div>
+  </div>
+
+  <!-- FILTER DRAWER -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="row1"><h3>Filters</h3><button class="close" id="drawerClose">&times;</button></div>
+      <div class="sub">Filter tickets based on below fields</div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-foot">
+      <button class="fbtn">Save as view</button>
+      <button class="fbtn" id="clearFilter">Clear filter</button>
+      <button class="fbtn primary" id="applyFilter">Apply</button>
+    </div>
+  </aside>
+
+<script>
+const tickets = [
+  {id:45, contact:"Daniel Sims", subject:"Where is my shipment?", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"11:11 AM", status:"open", prio:"low", inbox:"Neto", count:5, category:"Shipping", opened:"Today, 11:11 AM",
+    email:"daniel.sims@party.com", mobile:"+91 1234-56-7890", customer:"Daniel Sims",
+    conv:[
+      {who:"Daniel Sims",role:"cust",init:"DS",when:"reported via inbound call on Jan 31, 2024 at 11:11 AM",to:"info@yourdomain.com",body:"Hi, I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet. Can you please check the status?"},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on Feb 1, 2024 at 9:15 AM",to:"daniel.sims@party.com",cc:"team@maropost.com",body:"Hi Daniel,\n\nThanks for reaching out. I'm checking with the carrier and will update you shortly.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:46, contact:"Daniel Sims", subject:"Where is my shipment?", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"12:11 AM", status:"open", prio:"high", inbox:"Neto", mine:true, count:2, category:"Shipping", opened:"Today, 12:11 AM",
+    email:"narendra.gandhi@party.com", mobile:"+91 1234-56-7890", customer:"Narendra Gandhi",
+    conv:[
+      {who:"Daniel Sims",role:"cust",init:"DS",when:"reported via inbound call on Jan 31, 2024 at 11:11 AM",to:"info@yourdomain.com",body:"text here."},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 25, 2023 at 8:45 PM",to:"ad000111@gmail.com",cc:"rell@maropost.com",body:"Hi Daniel,\n\nText here.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:48, contact:"Hannah", subject:"Cannot login to my account", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"Yesterday", status:"pending", prio:"medium", inbox:"Neto", mine:true, count:2, category:"Account", opened:"Yesterday, 4:02 PM",
+    email:"hannah@party.com", mobile:"+61 400 111 222", customer:"Hannah Lee",
+    conv:[
+      {who:"Hannah",role:"cust",init:"H",when:"emailed on Jun 6, 2024 at 4:02 PM",to:"support@yourdomain.com",body:"I can't log in to my account, it keeps saying invalid password even after reset. Please help."},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on Jun 6, 2024 at 5:20 PM",to:"hannah@party.com",body:"Hi Hannah,\n\nI've triggered a fresh reset link to this email. Let me know if it works.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:49, contact:"Maddy Slowy", subject:"Product size exchange request", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"closed", prio:"medium", inbox:"Retail", mine:true, count:4, category:"Returns", opened:"May 31, 10:12 AM",
+    email:"maddy.s@party.com", mobile:"+1 415 555 0198", customer:"Maddy Slowy",
+    conv:[
+      {who:"Maddy Slowy",role:"cust",init:"MS",when:"emailed on May 31, 2024 at 10:12 AM",to:"returns@yourdomain.com",body:"The shirt I received is too small. Can I exchange it for a size L?"},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 11:00 AM",to:"maddy.s@party.com",body:"Hi Maddy,\n\nAbsolutely — I've created an exchange for size L. You'll receive a return label shortly.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:50, contact:"Brad Ryan", subject:"Billing charged twice this month", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"open", prio:"low", inbox:"Retail", count:6, category:"Billing", opened:"May 31, 9:40 AM",
+    email:"brad.ryan@party.com", mobile:"+1 202 555 0143", customer:"Brad Ryan",
+    conv:[
+      {who:"Brad Ryan",role:"cust",init:"BR",when:"emailed on May 31, 2024 at 9:40 AM",to:"billing@yourdomain.com",body:"I've been charged twice for my subscription this month. Please refund the duplicate charge."},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 10:05 AM",to:"brad.ryan@party.com",body:"Hi Brad,\n\nI can see the duplicate charge and have issued a refund. It should reflect in 3-5 business days.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:51, contact:"Matt Tery", subject:"Coupon code WELCOME20 not working", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"closed", prio:"low", inbox:"Neto", count:2, category:"Promotions", opened:"May 31, 8:20 AM",
+    email:"matt.tery@party.com", mobile:"+44 20 7946 0011", customer:"Matt Tery",
+    conv:[
+      {who:"Matt Tery",role:"cust",init:"MT",when:"emailed on May 31, 2024 at 8:20 AM",to:"support@yourdomain.com",body:"The coupon WELCOME20 isn't applying at checkout. Is it expired?"},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 8:50 AM",to:"matt.tery@party.com",body:"Hi Matt,\n\nThat code expired last week, but I've added a one-time 20% code to your account: THANKS20.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:52, contact:"Robert Yedy", subject:"Missing item from order #10008", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"open", prio:"medium", inbox:"Retail", count:3, category:"Order", opened:"May 31, 7:15 AM",
+    email:"robert.yedy@party.com", mobile:"+1 646 555 0177", customer:"Robert Yedy",
+    conv:[
+      {who:"Robert Yedy",role:"cust",init:"RY",when:"emailed on May 31, 2024 at 7:15 AM",to:"sales@yourdomain.com",body:"My order #10008 arrived but one item is missing from the box."},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 7:55 AM",to:"robert.yedy@party.com",body:"Hi Robert,\n\nApologies for that. I've shipped the missing item today with express delivery.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:53, contact:"Petra Zin", subject:"Request to update shipping address", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"hold", prio:"medium", inbox:"Neto", mine:true, count:2, category:"Shipping", opened:"May 31, 6:02 AM",
+    email:"petra.zin@party.com", mobile:"+49 30 123456", customer:"Petra Zin",
+    conv:[
+      {who:"Petra Zin",role:"cust",init:"PZ",when:"emailed on May 31, 2024 at 6:02 AM",to:"support@yourdomain.com",body:"Please update the shipping address for my latest order before it ships."},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 6:30 AM",to:"petra.zin@party.com",body:"Hi Petra,\n\nCould you confirm the new full address? I'll update it right away.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:54, contact:"Petra Zin", subject:"Request to update shipping address", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"hold", prio:"medium", inbox:"Neto", count:5, category:"Shipping", opened:"May 31, 5:45 AM",
+    email:"petra.zin@party.com", mobile:"+49 30 123456", customer:"Petra Zin",
+    conv:[
+      {who:"Petra Zin",role:"cust",init:"PZ",when:"emailed on May 31, 2024 at 5:45 AM",to:"support@yourdomain.com",body:"Following up on my address change request. Any update?"},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 6:10 AM",to:"petra.zin@party.com",body:"Hi Petra,\n\nWe're holding the shipment until we confirm the address. Standing by.\n\nThanks,\nSam Jones"}
+    ]},
+  {id:55, contact:"Petra Zin", subject:"Request to update shipping address", preview:"I placed my order almost 20 days back, order no #0980322 and it still hasn't arrived yet.", time:"May 31", status:"hold", prio:"medium", inbox:"Neto", count:2, category:"Shipping", opened:"May 31, 5:12 AM",
+    email:"petra.zin@party.com", mobile:"+49 30 123456", customer:"Petra Zin",
+    conv:[
+      {who:"Petra Zin",role:"cust",init:"PZ",when:"emailed on May 31, 2024 at 5:12 AM",to:"support@yourdomain.com",body:"Can you also add my apartment number to the address?"},
+      {who:"Sam Jones",role:"agent",init:"SJ",when:"replied on May 31, 2024 at 5:40 AM",to:"petra.zin@party.com",body:"Hi Petra,\n\nDone — the apartment number is added. Thanks for the heads up.\n\nThanks,\nSam Jones"}
+    ]}
+];
+
+const STATUS_LABEL = {open:"Open",pending:"Pending",closed:"Closed",hold:"Hold"};
+const PRIO_LABEL = {low:"Low",medium:"Medium",high:"High priority"};
+const STATUS_TICKET = {open:"Open",pending:"Pending",closed:"Closed",hold:"On hold"};
+
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+let currentInbox = 'Neto';
+let currentView = 'all';
+
+function inInbox(t){
+  if(currentView==='trash') return false;
+  if(t.inbox!==currentInbox) return false;
+  if(currentView==='mine' && !t.mine) return false;
+  return true;
+}
+
+function renderRows(){
+  const rows = document.getElementById('rows');
+  rows.innerHTML = '';
+  const visible = tickets.filter(t=> inInbox(t));
+  if(visible.length===0){
+    rows.innerHTML = `<div class="empty-rows">No tickets here.</div>`;
+    return;
+  }
+  visible.forEach(t=>{
+    const dot = t.prio==='medium' ? '<span class="prio-dot" style="background:var(--amber)"></span>' : (t.prio==='low' && t.status!=='open' ? '' : '');
+    const el = document.createElement('div');
+    el.className = 'row' + (t.id===current ? ' active' : '') + (selected.has(t.id)?' selected':'');
+    el.dataset.id = t.id;
+    el.setAttribute('role','button');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label', `Ticket #${t.id} ${t.subject} from ${t.contact}`);
+    el.innerHTML = `
+      <div class="row-main">
+        <div class="row-subject"><input type="checkbox" class="row-cb" ${selected.has(t.id)?'checked':''} aria-label="Select ticket #${t.id}"><span class="subj-text">${esc(t.subject)}</span><span class="count-chip">${t.count}</span></div>
+        <div class="row-contact"><span class="name">${esc(t.contact)}</span></div>
+        <div class="row-preview">${esc(t.preview)}</div>
+      </div>
+      <div class="row-side">
+        <span class="row-time">${esc(t.time)}</span>
+        <span class="pill ${t.status}">${STATUS_LABEL[t.status]}</span>
+        <span class="row-prio prio ${t.prio}">${dot}${PRIO_LABEL[t.prio]}</span>
+      </div>`;
+    const cb = el.querySelector('.row-cb');
+    cb.addEventListener('click', ev=> ev.stopPropagation());
+    cb.addEventListener('change', ()=>{ toggleSelect(t.id, cb.checked); });
+    el.addEventListener('click',()=>openTicket(t.id));
+    el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openTicket(t.id);}});
+    rows.appendChild(el);
+  });
+}
+
+const selected = new Set();
+function toggleSelect(id, on){
+  if(on) selected.add(id); else selected.delete(id);
+  const row = document.querySelector(`.row[data-id="${id}"]`);
+  if(row) row.classList.toggle('selected', on);
+  renderActions();
+}
+
+let current = 46;
+
+function openTicket(id){
+  /* opening a ticket exits multi-select and shows the single conversation */
+  selected.clear();
+  document.querySelectorAll('.row-cb').forEach(c=>{c.checked=false;});
+  document.querySelectorAll('.row.selected').forEach(r=>r.classList.remove('selected'));
+  current = id;
+  const t = tickets.find(x=>x.id===id);
+  document.querySelectorAll('.row').forEach(r=>r.classList.toggle('active', +r.dataset.id===id));
+
+  document.getElementById('ticketHead').innerHTML =
+    `<div class="th-main">
+       <div class="th-titlerow">
+         <h1 class="th-title">${esc(t.subject)}</h1>
+         <span class="pill ${t.status}">${STATUS_LABEL[t.status]}</span>
+         ${t.prio==='high'?`<span class="vip">VIP</span>`:``}
+       </div>
+       <div class="th-eyebrow">Ticket #${t.id} &middot; ${esc(t.inbox)}</div>
+     </div>
+     <button class="more">&#8942;</button>`;
+
+  renderActions();
+
+  document.getElementById('conversation').innerHTML = t.conv.map(m=>{
+    const addr = `<div class="addr"><span><b>To:</b><a>${esc(m.to)}</a></span>${m.cc?`<span><b>CC:</b><a>${esc(m.cc)}</a></span>`:''}</div>`;
+    return `<div class="msg">
+      <div class="rail"><div class="av ${m.role}">${esc(m.init)}</div><div class="line"></div></div>
+      <div class="bubble ${m.role}">
+        <div class="head"><span class="who">${esc(m.who)}</span><span class="when">${esc(m.when)}</span></div>
+        ${addr}
+        <div class="body">${esc(m.body)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('custInfo').innerHTML = `
+    <h4>Customer info</h4>
+    <div class="grp"><div class="k">Name</div><div class="v link">${esc(t.customer)} <svg class="icon" viewBox="0 0 24 24" fill="none" style="width:14px;height:14px"><path d="M14 5h5v5M19 5l-9 9M11 5H6a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1v-5" stroke="#1a73e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+    <div class="grp"><div class="k">Email</div><div class="v">${esc(t.email)}</div></div>
+    <div class="grp"><div class="k">Mobile no.</div><div class="v">${esc(t.mobile)}</div></div>`;
+
+  document.querySelector('.conversation').scrollTop = 0;
+}
+
+/* full-width action bar at the top — reflects the current selection */
+function renderActions(){
+  const meta = document.getElementById('ticketMeta');
+  if(selected.size>=2){
+    /* multi-select: aggregate values become --, plus 3 bulk-only actions */
+    meta.innerHTML = `
+      <div class="field">Priority <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Type <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Status <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Agent <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Tags <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Mark as Read/Unread <b>--</b><span class="chev">&#9662;</span></div>
+      <div class="field">Bulk Reply <span class="chev">&#9662;</span></div>`;
+    updateDetailMode();
+    return;
+  }
+  const t = tickets.find(x=>x.id===current);
+  if(!t){ meta.innerHTML=''; updateDetailMode(); return; }
+  meta.innerHTML = `
+    <div class="field">Priority <b class="prio ${t.prio}">${PRIO_LABEL[t.prio]}</b><span class="chev">&#9662;</span></div>
+    <div class="field">Type <b>${esc(t.category)}</b><span class="chev">&#9662;</span></div>
+    <div class="field">Status <b>${STATUS_TICKET[t.status]}</b><span class="chev">&#9662;</span></div>
+    <div class="field">Agent <b>Sam Jones</b><span class="chev">&#9662;</span></div>`;
+  updateDetailMode();
+}
+
+/* toggles the detail pane between single conversation and the bulk empty state */
+function updateDetailMode(){
+  const bulk = selected.size>=2;
+  const convCol=document.getElementById('convCol');
+  const custCol=document.getElementById('custCol');
+  const be=document.getElementById('bulkEmpty');
+  if(convCol) convCol.style.display = bulk?'none':'flex';
+  if(custCol) custCol.style.display = bulk?'none':'';
+  if(be){
+    be.style.display = bulk?'flex':'none';
+    if(bulk){
+      document.getElementById('bulkCount').textContent = `${selected.size} tickets selected`;
+      document.getElementById('bulkHint').textContent = `Choose an action to apply to all ${selected.size} tickets.`;
+    }
+  }
+}
+
+function clearDetail(){
+  current = null;
+  document.getElementById('ticketHead').innerHTML = '';
+  document.getElementById('conversation').innerHTML = `<div class="empty-rows">No ticket selected.</div>`;
+  document.getElementById('custInfo').innerHTML = '';
+  renderActions();
+}
+
+/* new dropdown */
+const newBtn=document.getElementById('newBtn'), newMenu=document.getElementById('newMenu'), newCaret=document.getElementById('newCaret');
+newBtn.addEventListener('click',e=>{e.stopPropagation();const o=newMenu.classList.toggle('open');newCaret.innerHTML=o?'&#9662;':'&#9652;';});
+document.addEventListener('click',()=>{newMenu.classList.remove('open');newCaret.innerHTML='&#9652;';});
+newMenu.addEventListener('click',e=>e.stopPropagation());
+
+/* inbox / sales-channel dropdown */
+const inboxSel=document.getElementById('inboxSel'), inboxMenu=document.getElementById('inboxMenu'), inboxLabel=document.getElementById('inboxLabel');
+const VIEW_LABEL={all:'All',mine:'My tickets',trash:'Trash'};
+function markInboxSel(){
+  document.querySelectorAll('.inbox-opt').forEach(o=>o.classList.toggle('sel', o.dataset.inbox===currentInbox && o.dataset.view===currentView));
+}
+inboxSel.addEventListener('click',e=>{e.stopPropagation();markInboxSel();inboxMenu.classList.toggle('open');});
+inboxMenu.addEventListener('click',e=>{
+  e.stopPropagation();
+  const opt=e.target.closest('.inbox-opt'); if(!opt) return;
+  currentInbox=opt.dataset.inbox; currentView=opt.dataset.view;
+  inboxLabel.innerHTML = currentView==='trash' ? 'Trash' : `${currentInbox} &middot; ${VIEW_LABEL[currentView]}`;
+  inboxMenu.classList.remove('open');
+  selected.clear();
+  renderRows();
+  const first = tickets.find(t=> inInbox(t));
+  if(first) openTicket(first.id); else clearDetail();
+});
+document.addEventListener('click',()=>inboxMenu.classList.remove('open'));
+
+/* filter drawer */
+const filterFields = [
+  {label:"Agents", ph:"Select agents"},
+  {label:"Date Created", ph:"Select date", type:"text"},
+  {label:"Contact", ph:"Select contact"},
+  {label:"Status", ph:"Select status"},
+  {label:"Priority", ph:"Select priority"},
+  {label:"Channel", ph:"Select channel"},
+  {label:"First response due", ph:"Select"},
+  {label:"Resolution due by", ph:"Select"},
+  {label:"Group", ph:"Select group"},
+  {label:"Ticket Type", ph:"Select ticket type"},
+  {label:"Tags", ph:"Select tags"}
+];
+function renderDrawer(){
+  document.getElementById('drawerBody').innerHTML = filterFields.map(f=>{
+    return `<div class="ffield"><span class="flabel">${esc(f.label)}</span><span class="val ph">${esc(f.ph)}</span><span class="fchev">&#9662;</span></div>`;
+  }).join('');
+}
+const scrim=document.getElementById('scrim'), drawer=document.getElementById('drawer');
+function openDrawer(){renderDrawer();scrim.classList.add('open');drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');}
+function closeDrawer(){scrim.classList.remove('open');drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');}
+document.getElementById('filtersBtn').addEventListener('click',openDrawer);
+document.getElementById('drawerClose').addEventListener('click',closeDrawer);
+document.getElementById('applyFilter').addEventListener('click',closeDrawer);
+scrim.addEventListener('click',closeDrawer);
+document.getElementById('clearFilter').addEventListener('click',()=>document.querySelectorAll('#drawerBody .fchip').forEach(c=>c.remove()));
+
+/* customer info panel — collapsed by default, toggle via rail icon */
+document.getElementById('custToggle').addEventListener('click',()=>{
+  document.getElementById('custCol').classList.toggle('collapsed');
+});
+
+/* init */
+renderRows();
+openTicket(46);
+</script>
+</body>
+</html>
