@@ -509,7 +509,6 @@ function openTicket(id){
     `<div class="th-main">
        <div class="th-titlerow">
          <h1 class="th-title">${esc(t.subject)}</h1>
-         <span class="pill ${t.status}">${STATUS_LABEL[t.status]}</span>
          ${t.prio==='high'?`<span class="vip">VIP</span>`:``}
        </div>
        <div class="th-eyebrow">Ticket #${t.id} &middot; ${esc(t.inbox)}</div>
