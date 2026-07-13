@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Service Cloud — Connect Support Email</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="_channels.css" />
+</head>
+<body>
+<div class="shell">
+  <header class="appbar">
+    <div class="brandcell">MAROPOST</div>
+    <div class="acct">Account 1 <span class="chev">&#9662;</span></div>
+    <div class="abar-search">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#98a1ac" stroke-width="2"/><path d="M20 20l-3-3" stroke="#98a1ac" stroke-width="2" stroke-linecap="round"/></svg>
+      <input placeholder="Search" />
+    </div>
+    <div class="abar-right">
+      <span class="abar-ic">&#128276;<span class="dot">19</span></span>
+      <span class="abar-ic">&#63;</span>
+    </div>
+  </header>
+  <div class="body">
+    <aside class="sidebar">
+      <div class="gs">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3444" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#03b6fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="53 94" transform="rotate(-90 18 18)"/></svg>
+        <div class="gs-t"><b>Get Started</b><span>15/16 Completed</span></div>
+      </div>
+      <div class="nav-sec">
+        <button class="nav-item"><span class="ic" style="--m:url('icons/headphones.svg')"></span>Service<span class="chev">&#9662;</span></button>
+        <a class="nav-sub" href="index.html">Tickets</a>
+        <a class="nav-sub active" href="inboxes.html">Inboxes</a>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="page">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#">Settings</a><span class="sep">&#8250;</span>
+          <a href="inboxes.html">Channels</a><span class="sep">&#8250;</span>
+          <a href="inboxes.html">Inboxes</a><span class="sep">&#8250;</span>
+          <a href="#" id="inboxLink">Neto</a><span class="sep">&#8250;</span>
+          <span class="cur">Support emails</span>
+        </nav>
+
+        <div class="onboard">
+          <h3>Onboarding: Set up your support email</h3>
+          <p>You're completing this task as part of Support Your Customers onboarding process. 15 of 16 completed.</p>
+          <div class="bar"><span style="width:94%"></span></div>
+          <div class="meta-row"><span>94% complete</span><a href="#">View all tasks &rarr;</a></div>
+        </div>
+
+        <div class="page-head">
+          <h1>Connect Support Email Address</h1>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="field">
+              <label for="emailName">Name</label>
+              <input id="emailName" type="text" placeholder=" " />
+            </div>
+            <div class="field">
+              <label for="supportEmail">Your Support email *</label>
+              <input id="supportEmail" type="email" placeholder=" " required />
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Service Cloud Support Email</h2>
+        <div class="card">
+          <div class="card-body">
+            <div class="gen-row">
+              <div class="field">
+                <label for="forwardAddr">Forward Your Emails to</label>
+                <input id="forwardAddr" type="text" placeholder=" " readonly />
+              </div>
+              <button type="button" class="btn" id="generateBtn">Generate</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="page-foot">
+          <a class="btn outline" href="inbox-form.html?edit=neto">Cancel</a>
+          <button type="button" class="btn primary disabled" id="saveBtn" disabled>Save</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+const INBOX_NAMES = { neto:'Neto', retail:'Retail', salesforce:'Salesforce' };
+const inboxId = new URLSearchParams(location.search).get('inbox') || 'neto';
+const inboxName = INBOX_NAMES[inboxId] || 'Neto';
+document.getElementById('inboxLink').textContent = inboxName;
+document.getElementById('inboxLink').href = 'inbox-form.html?edit=' + inboxId;
+
+const forward = document.getElementById('forwardAddr');
+const support = document.getElementById('supportEmail');
+const save = document.getElementById('saveBtn');
+
+document.getElementById('generateBtn').addEventListener('click', ()=>{
+  forward.value = 'inbox-' + inboxId + '-a8f3c2@service.maropost.com';
+  checkSave();
+});
+
+function checkSave(){
+  const ok = support.value.trim() && forward.value.trim();
+  save.disabled = !ok;
+  save.classList.toggle('disabled', !ok);
+}
+support.addEventListener('input', checkSave);
+forward.addEventListener('input', checkSave);
+save.addEventListener('click', ()=> location.href = 'inbox-form.html?edit=' + inboxId);
+</script>
+</body>
+</html>

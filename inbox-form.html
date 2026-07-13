@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Service Cloud — Create Inbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="_channels.css" />
+</head>
+<body>
+<div class="shell">
+  <header class="appbar">
+    <div class="brandcell">MAROPOST</div>
+    <div class="acct">Account 1 <span class="chev">&#9662;</span></div>
+    <div class="abar-search">
+      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#98a1ac" stroke-width="2"/><path d="M20 20l-3-3" stroke="#98a1ac" stroke-width="2" stroke-linecap="round"/></svg>
+      <input placeholder="Search or ask da vinci AI..." />
+    </div>
+    <div class="abar-right">
+      <span class="abar-ic">&#128276;<span class="dot">1</span></span>
+      <span class="abar-ic">&#63;</span>
+    </div>
+  </header>
+  <div class="body">
+    <aside class="sidebar">
+      <div class="gs">
+        <svg width="26" height="26" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3444" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#03b6fc" stroke-width="4" stroke-linecap="round" stroke-dasharray="53 94" transform="rotate(-90 18 18)"/></svg>
+        <div class="gs-t"><b>Get Started</b><span>15/16 Completed</span></div>
+      </div>
+      <div class="nav-sec">
+        <button class="nav-item"><span class="ic" style="--m:url('icons/headphones.svg')"></span>Service<span class="chev">&#9662;</span></button>
+        <a class="nav-sub" href="index.html">Tickets</a>
+        <a class="nav-sub active" href="inboxes.html">Inboxes</a>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="page">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#">Settings</a><span class="sep">&#8250;</span>
+          <a href="inboxes.html">Channels</a><span class="sep">&#8250;</span>
+          <a href="inboxes.html">Inboxes</a><span class="sep">&#8250;</span>
+          <span class="cur" id="crumbTitle">Create Inbox</span>
+        </nav>
+        <div class="page-head">
+          <h1 id="pageTitle">Create Inbox</h1>
+          <a class="btn outline" id="supportEmailsBtn" href="support-email.html" style="display:none">Support emails</a>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="field">
+              <label for="inboxName">Inbox name</label>
+              <input id="inboxName" type="text" placeholder=" " />
+            </div>
+            <div class="field">
+              <label for="inboxDesc">Inbox description</label>
+              <textarea id="inboxDesc" placeholder=" "></textarea>
+            </div>
+            <div class="field">
+              <label for="crm">CRM</label>
+              <select id="crm">
+                <option value="">Select CRM</option>
+                <option value="neto">Neto</option>
+                <option value="retail">Retail</option>
+                <option value="salesforce">Salesforce</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Inbox Settings</h2>
+
+        <div class="accordion open" data-acc>
+          <button type="button" class="acc-head" aria-expanded="true">
+            Assignment strategy
+            <span class="chev">&#9662;</span>
+          </button>
+          <div class="acc-body">
+            <div class="field">
+              <label for="assignStrategy">Assignment strategy</label>
+              <select id="assignStrategy">
+                <option value="">Select strategy</option>
+                <option>Round robin</option>
+                <option>Load balanced</option>
+                <option>Manual assignment</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="assignGroup">Agent group</label>
+              <select id="assignGroup">
+                <option value="">Select agent group</option>
+                <option>Support Team</option>
+                <option>Tier 1 Agents</option>
+                <option>Tier 2 Escalation</option>
+              </select>
+            </div>
+            <p class="hint">Matches assignment strategy settings available in UAT.</p>
+          </div>
+        </div>
+
+        <div class="accordion open" data-acc>
+          <button type="button" class="acc-head" aria-expanded="true">
+            Acknowledgement settings
+            <span class="chev">&#9662;</span>
+          </button>
+          <div class="acc-body">
+            <p class="hint" style="margin-top:0">This will be sent as a reply when an email is sent to a support email linked to this Inbox or if a new ticket is created from the chatbot.</p>
+            <div class="field">
+              <label for="ackEmail">Select Support email</label>
+              <select id="ackEmail">
+                <option value="">Select support email</option>
+                <option>support@yourdomain.com</option>
+                <option>help@yourdomain.com</option>
+                <option>info@yourdomain.com</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ackTemplate">Select Reply template</label>
+              <select id="ackTemplate">
+                <option value="">Select reply template</option>
+                <option>Ticket received — standard</option>
+                <option>Ticket received — VIP</option>
+                <option>After-hours auto reply</option>
+              </select>
+              <p class="hint">If no reply template is selected, no acknowledgment email will be sent.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion" data-acc>
+          <button type="button" class="acc-head" aria-expanded="false">
+            SLA Settings
+            <span class="chev">&#9662;</span>
+          </button>
+          <div class="acc-body">
+            <div class="field">
+              <label for="slaPolicy">SLA policy</label>
+              <select id="slaPolicy">
+                <option value="">Select SLA policy</option>
+                <option>Standard support SLA</option>
+                <option>Priority support SLA</option>
+                <option>Enterprise SLA</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="firstResponse">First response due</label>
+              <select id="firstResponse">
+                <option value="">Select duration</option>
+                <option>1 hour</option>
+                <option>4 hours</option>
+                <option>8 business hours</option>
+                <option>24 hours</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resolutionDue">Resolution due by</label>
+              <select id="resolutionDue">
+                <option value="">Select duration</option>
+                <option>8 business hours</option>
+                <option>24 hours</option>
+                <option>48 hours</option>
+                <option>72 hours</option>
+              </select>
+            </div>
+            <p class="hint">Matches SLA settings available in UAT.</p>
+          </div>
+        </div>
+
+        <div class="accordion open" data-acc>
+          <button type="button" class="acc-head" aria-expanded="true">
+            Signature
+            <span class="chev">&#9662;</span>
+          </button>
+          <div class="acc-body">
+            <div class="sig-toolbar">
+              <label for="agentTag">Insert agent tag</label>
+              <select id="agentTag" class="tag-select" style="width:auto;min-width:180px;padding:8px 32px 8px 10px;border:1px solid var(--line-2);border-radius:6px;font:inherit;">
+                <option value="">Select tag</option>
+                <option value="{{agent.name}}">Agent name</option>
+                <option value="{{agent.email}}">Agent email</option>
+                <option value="{{agent.nickname}}">Agent nickname</option>
+                <option value="{{agent.designation}}">Agent designation</option>
+                <option value="{{agent.phone}}">Agent phone</option>
+              </select>
+              <button type="button" class="btn sm" id="insertTagBtn">Insert</button>
+            </div>
+            <div id="signatureEditor" class="sig-editor" contenteditable="true" aria-label="Signature">Thanks,<br>{{agent.name}}<br>{{agent.designation}}</div>
+            <p class="hint">Only agent tags are available — ticket and contact tags are not shown.</p>
+          </div>
+        </div>
+
+        <div class="page-foot">
+          <a class="btn outline" href="inboxes.html">Cancel</a>
+          <button type="button" class="btn primary" id="saveBtn">Save</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script>
+const INBOXES = {
+  neto: { name:'Neto', desc:'Customer support for Neto storefront orders and shipping', crm:'neto' },
+  retail: { name:'Retail', desc:'In-store and retail channel customer enquiries', crm:'retail' },
+  salesforce: { name:'Salesforce', desc:'CRM-integrated sales and account management tickets', crm:'salesforce' }
+};
+const params = new URLSearchParams(location.search);
+const editId = params.get('edit');
+const isEdit = !!editId;
+
+if(isEdit){
+  const data = INBOXES[editId] || INBOXES.neto;
+  document.getElementById('pageTitle').textContent = 'Edit Inbox';
+  document.getElementById('crumbTitle').textContent = 'Edit Inbox';
+  document.title = 'Service Cloud — Edit Inbox';
+  document.getElementById('inboxName').value = data.name;
+  document.getElementById('inboxDesc').value = data.desc;
+  document.getElementById('crm').value = data.crm;
+  const btn = document.getElementById('supportEmailsBtn');
+  btn.style.display = '';
+  btn.href = 'support-email.html?inbox=' + editId;
+}
+
+document.querySelectorAll('[data-acc]').forEach(acc=>{
+  const head = acc.querySelector('.acc-head');
+  head.addEventListener('click', ()=>{
+    const open = acc.classList.toggle('open');
+    head.setAttribute('aria-expanded', open);
+  });
+});
+
+document.getElementById('insertTagBtn').addEventListener('click', ()=>{
+  const sel = document.getElementById('agentTag');
+  const token = sel.value;
+  if(!token) return;
+  const ed = document.getElementById('signatureEditor');
+  const chip = document.createElement('span');
+  chip.className = 'tag-chip';
+  chip.textContent = token;
+  chip.contentEditable = 'false';
+  ed.appendChild(document.createTextNode(' '));
+  ed.appendChild(chip);
+  ed.appendChild(document.createTextNode(' '));
+  sel.value = '';
+});
+
+document.getElementById('saveBtn').addEventListener('click', ()=> location.href = 'inboxes.html');
+</script>
+</body>
+</html>
